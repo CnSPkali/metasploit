@@ -23,12 +23,16 @@ class MetasploitModule < Msf::Auxiliary
     )
   end
 
+  def sanitize_ftp_response(str)
+    Rex::Text.to_hex_ascii(str.to_s.gsub(/^\d{3}[\s-]/, '').strip.gsub(/\A\(|\)\z/, ''))
+  end
+
   def run_host(target_host)
     begin
       res = connect(true, false)
 
       if (banner)
-        banner_sanitized = Rex::Text.to_hex_ascii(self.banner.to_s)
+        banner_sanitized = sanitize_ftp_response(banner)
         print_good("FTP Banner: '#{banner_sanitized}'")
         report_service(:host => rhost, :port => rport, :name => "ftp", :info => banner_sanitized)
       end
