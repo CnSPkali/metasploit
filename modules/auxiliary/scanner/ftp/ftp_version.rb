@@ -31,6 +31,9 @@ class MetasploitModule < Msf::Auxiliary
         Opt::RPORT(21),
       ]
     )
+
+    # XXXX: One day, might be nice to enum via doing: `send_cmd(['xxx'])` {STAT,SYST,FEAT}
+    deregister_options('FTPUSER', 'FTPPASS')
   end
 
   def sanitize_ftp_response(str)
