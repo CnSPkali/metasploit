@@ -11,7 +11,9 @@ class MetasploitModule < Msf::Auxiliary
   def initialize
     super(
       'Name' => 'FTP Version Scanner',
-      'Description' => 'Detect FTP Version.',
+      'Description' => %q{
+        This module tries to identify the version of an FTP service by reading its banner.
+      },
       'Author' => [
         'hdm',
         'g0tmi1k' # @g0tmi1k - additional features
