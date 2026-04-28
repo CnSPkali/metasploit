@@ -52,6 +52,13 @@ class MetasploitModule < Msf::Auxiliary
         name: 'ftp',
         info: banner_sanitized
       )
+      report_note(
+        host: rhost,
+        port: rport,
+        proto: 'tcp',
+        type: 'ftp.banner',
+        data: { banner: banner.strip }
+      )
     end
 
     disconnect
