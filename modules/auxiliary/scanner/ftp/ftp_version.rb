@@ -62,9 +62,13 @@ class MetasploitModule < Msf::Auxiliary
     end
 
     disconnect
+  rescue ::Rex::ConnectionRefused
+    vprint_error('Connection refused')
+    report_host(host: rhost)
+  rescue ::Rex::TimeoutError, ::Rex::ConnectionError, ::EOFError, ::Errno::ECONNREFUSED => e
+    vprint_error(e.message)
+    report_host(host: rhost)
   rescue ::Interrupt
     raise $ERROR_INFO
-  rescue ::Rex::ConnectionError, ::IOError => e
-    vprint_error(e.message)
   end
 end
