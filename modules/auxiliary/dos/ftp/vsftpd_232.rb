@@ -45,44 +45,15 @@ class MetasploitModule < Msf::Auxiliary
     ])
   end
 
-  def sanitize_ftp_response(str)
-    Rex::Text.to_hex_ascii(str.to_s.gsub(/^\d{3}[\s-]/, '').strip.gsub(/\A\(|\)\z/, ''))
-  end
-
   def check
     # attempt to connect
     begin
-      if !connect_login
-        print_error('Connection refused')
-        return Exploit::CheckCode::Unknown('Failed to connect or authenticate via FTP')
-      end
-
-      if banner
-        vprint_status("FTP banner: #{sanitize_ftp_response(banner)}")
-
-        # Cleaned up FTP banner
-        report_service(
-          host: rhost,
-          port: rport,
-          proto: 'tcp',
-          name: 'ftp',
-          info: sanitize_ftp_response(banner)
-        )
-
-        # Raw FTP banner
-        report_note(
-          host: rhost,
-          port: rport,
-          proto: 'tcp',
-          type: 'ftp.banner',
-          data: { banner: banner.strip }
-        )
-      end
+      return Exploit::CheckCode::Unknown('Failed to connect or authenticate via FTP') unless connect_login
     rescue Rex::ConnectionRefused
-      print_error('Connection refused')
+      report_host(host: rhost)
       return Exploit::CheckCode::Unknown('Connection refused by the target')
     rescue Rex::ConnectionTimeout
-      print_error('Connection timed out')
+      report_host(host: rhost)
       return Exploit::CheckCode::Unknown('Connection timed out')
     end
 
@@ -130,7 +101,6 @@ class MetasploitModule < Msf::Auxiliary
 
     attempts = 0
     max = datastore['MAX_ATTEMPTS'].to_i
-
     loop do
       attempts += 1
       if max > 0 && attempts > max
