@@ -60,8 +60,6 @@ class MetasploitModule < Msf::Auxiliary
         data: { banner: banner.strip }
       )
     end
-
-    disconnect
   rescue ::Rex::ConnectionRefused
     vprint_error('Connection refused')
     report_host(host: rhost)
@@ -70,5 +68,7 @@ class MetasploitModule < Msf::Auxiliary
     report_host(host: rhost)
   rescue ::Interrupt
     raise $ERROR_INFO
+  ensure
+    disconnect
   end
 end
