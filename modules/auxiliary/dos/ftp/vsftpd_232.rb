@@ -59,6 +59,7 @@ class MetasploitModule < Msf::Auxiliary
     end
 
     s = ''
+    stat_output = ''
     attempts = 0
     max = datastore['MAX_ATTEMPTS'].to_i
     loop do
@@ -66,6 +67,7 @@ class MetasploitModule < Msf::Auxiliary
 
       # get each line until our desired line shows or end line shows
       s = send_cmd(['STAT'], true)
+      stat_output << s
       break if (s =~ /vsFTPd \d+\.\d+\.\d+/) || (s == "211 End of status\r\n")
 
       if max > 0 && attempts > max
@@ -75,7 +77,18 @@ class MetasploitModule < Msf::Auxiliary
     end
     disconnect
 
-    vprint_status("STAT: #{s}")
+    stat_output.strip.each_line.with_index do |line, i|
+      prefix = i == 0 ? 'STAT: ' : '  '
+      vprint_status("#{prefix}#{line.strip}")
+    end
+
+    report_note(
+      host: rhost,
+      port: rport,
+      proto: 'tcp',
+      type: 'ftp.cmd.stat',
+      data: stat_output.strip
+    )
 
     # check if version was found
     if s !~ /vsFTPd \d+\.\d+\.\d+/
