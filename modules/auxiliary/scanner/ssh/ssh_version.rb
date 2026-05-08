@@ -266,7 +266,7 @@ class MetasploitModule < Msf::Auxiliary
       return unless datastore['EXTENDED_CHECKS']
 
       table = Rex::Text::Table.new(
-        'Header' => 'Server Information and Encryption',
+        'Header' => 'SSH Server Details',
         'Indent' => 2,
         'SortIndex' => 0,
         'Columns' => %w[Type Value Note]
