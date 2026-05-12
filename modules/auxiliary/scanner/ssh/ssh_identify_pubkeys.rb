@@ -346,14 +346,14 @@ class MetasploitModule < Msf::Auxiliary
 
   def store_public_keyfile(ip, user, key_id, key_data)
     safe_username = user.gsub(/[^A-Za-z0-9]/, '_')
-    ktype = begin
-      key_data.match(/ssh-(rsa|dss)/)[1]
-    rescue StandardError
-      nil
-    end
+    ktype = case key_data
+            when /ssh-rsa/ then 'rsa'
+            when /ssh-dss/ then 'dsa'
+            when /ssh-ed25519/ then 'ed25519'
+            when /ecdsa-sha2-(\S+)/ then ::Regexp.last_match(1)
+            end
     return unless ktype
 
-    ktype = 'dsa' if ktype == 'dss'
     ltype = "host.unix.ssh.#{user}_#{ktype}_public"
     keyfile = existing_loot(ltype, key_id)
     return keyfile.path if keyfile
@@ -372,11 +372,13 @@ class MetasploitModule < Msf::Auxiliary
   def store_private_keyfile(ip, user, key_id, key_data)
     safe_username = user.gsub(/[^A-Za-z0-9]/, '_')
     ktype = begin
-      key_data.match(/-----BEGIN ([RD]SA) (?:PRIVATE|PUBLIC) KEY-----/)[1].downcase
+      key_data.match(/-----BEGIN ([RD]SA|EC|OPENSSH) (?:PRIVATE|PUBLIC) KEY-----/)[1].downcase
     rescue StandardError
       nil
     end
     return unless ktype
+
+    ktype = 'ecdsa' if ktype == 'ec'
 
     ltype = "host.unix.ssh.#{user}_#{ktype}_private"
     keyfile = existing_loot(ltype, key_id)
