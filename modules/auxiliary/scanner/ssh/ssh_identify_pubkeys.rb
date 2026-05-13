@@ -105,7 +105,8 @@ class MetasploitModule < Msf::Auxiliary
       ::Timeout.timeout(datastore['SSH_TIMEOUT']) do
         transport = Net::SSH::Transport::Session.new(ip, opt_hash)
       end
-      vprint_status("#{ip}:#{rport} - Banner: #{transport.server_version.version.to_s.strip}")
+      @server_banner = transport.server_version.version.to_s.strip
+      vprint_status("#{ip}:#{rport} - Banner: #{@server_banner}")
 
       server_data = transport.algorithms.instance_variable_get(:@server_data)
       @server_supported_key_types = server_data[:host_key]
@@ -385,16 +386,29 @@ class MetasploitModule < Msf::Auxiliary
 
     key_fingerprint = key[:key].fingerprint('SHA256')
     store_public_keyfile(ip, user, key_fingerprint, key[:data][:public])
-    private_key_present = (key[:data][:private] != '') ? 'Yes' : 'No'
+    private_key_present = key[:private_key_present]
 
     # Store a note relating to the public key test
     note_information = {
       user: user,
       public_key: key[:data][:public],
-      private_key: private_key_present,
-      info: key[:info]
+      private_key: private_key_present
     }
     report_note(host: ip, port: port, type: 'ssh.publickey.accepted', data: note_information, update: :unique_data)
+
+    report_service(
+      host: ip,
+      port: port,
+      proto: 'tcp',
+      name: 'ssh',
+      info: @server_banner.to_s,
+      parents: {
+        host: ip,
+        port: port,
+        proto: 'tcp',
+        name: 'tcp'
+      }
+    )
 
     if key[:data][:private] != ''
       # Store these keys in loot
