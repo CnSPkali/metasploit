@@ -49,6 +49,9 @@ class MetasploitModule < Msf::Auxiliary
         'g0tmi1k' # @g0tmi1k - additional features
       ],
       'License' => MSF_LICENSE,
+      'References' => [
+        [ 'ATT&CK', Mitre::Attack::Technique::T1021_004_SSH ]
+      ],
       'Notes' => {
         'Stability' => [CRASH_SAFE],
         'Reliability' => [],
@@ -419,6 +422,16 @@ class MetasploitModule < Msf::Auxiliary
         proto: 'tcp',
         name: 'tcp'
       }
+    )
+
+    report_vuln(
+      host: ip,
+      port: port,
+      proto: 'tcp',
+      sname: 'ssh',
+      name: 'SSH Authorized Key Accepted',
+      info: "Key accepted for user '#{user}' (#{key_fingerprint})",
+      refs: references
     )
 
     if key[:data][:private] != ''
